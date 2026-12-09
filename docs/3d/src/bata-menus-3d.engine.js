@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 const THREE=T;
-const CSS=".wh3m-stage{position:relative;width:100%;height:100%;min-height:360px;background:#fff;overflow:hidden;border-radius:inherit}\n.wh3m-stage canvas{display:block;width:100%;height:100%;touch-action:none}\n.wh3m-cards{position:absolute;top:16px;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:12px;pointer-events:none;z-index:3}\n.wh3m-card{background:rgba(255,255,255,.95);border:1px solid #E7DFDA;border-radius:12px;padding:12px 18px;min-width:160px;box-shadow:0 10px 30px rgba(70,30,25,.12)}\n.wh3m-card .l{font-size:12px;color:#7A706B;margin-bottom:4px;white-space:nowrap}\n.wh3m-card .v{font-family:'Space Grotesk','IBM Plex Sans Thai',sans-serif;font-size:22px;font-weight:600;color:#241F1D;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap;display:flex;align-items:center;gap:8px}\n.wh3m-card .v small{font-size:12px;font-weight:500;color:#7A706B;font-family:'IBM Plex Sans Thai',sans-serif}\n.wh3m-card .v.t{font-family:'IBM Plex Sans Thai',sans-serif;font-size:16px}\n.wh3m-dot{width:9px;height:9px;border-radius:50%;background:#2E9B63;flex:none;animation:wh3mPulse 1.6s infinite}\n@keyframes wh3mPulse{0%{box-shadow:0 0 0 0 rgba(46,155,99,.5)}100%{box-shadow:0 0 0 8px rgba(46,155,99,0)}}\n.wh3m-legend{position:absolute;left:16px;bottom:16px;z-index:3;pointer-events:none;display:flex;gap:14px;flex-wrap:wrap;background:rgba(255,255,255,.95);border:1px solid #E7DFDA;border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(70,30,25,.10);font-size:12px;color:#241F1D}\n.wh3m-legend span{display:flex;align-items:center;gap:7px}\n.wh3m-legend i{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.08)}\n.wh3m-legend[hidden]{display:none}\n.wh3m-note{position:absolute;right:16px;bottom:16px;z-index:3;font-size:11.5px;color:#7A706B;background:rgba(255,255,255,.9);border:1px solid #E7DFDA;border-radius:999px;padding:5px 12px;pointer-events:none}\n@media (max-width:760px){.wh3m-note{display:none}.wh3m-card{min-width:0;padding:10px 12px}.wh3m-card .v{font-size:17px}}\n@media (prefers-reduced-motion:reduce){.wh3m-dot{animation:none}}";
+const CSS=".wh3m-stage{position:relative;width:100%;height:100%;min-height:360px;background:#fff;overflow:hidden;border-radius:inherit}\n.wh3m-stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}\n.wh3m-cards{position:absolute;top:16px;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:12px;pointer-events:none;z-index:3}\n.wh3m-card{background:rgba(255,255,255,.95);border:1px solid #E7DFDA;border-radius:12px;padding:12px 18px;min-width:160px;box-shadow:0 10px 30px rgba(70,30,25,.12)}\n.wh3m-card .l{font-size:12px;color:#7A706B;margin-bottom:4px;white-space:nowrap}\n.wh3m-card .v{font-family:'Space Grotesk','IBM Plex Sans Thai',sans-serif;font-size:22px;font-weight:600;color:#241F1D;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap;display:flex;align-items:center;gap:8px}\n.wh3m-card .v small{font-size:12px;font-weight:500;color:#7A706B;font-family:'IBM Plex Sans Thai',sans-serif}\n.wh3m-card .v.t{font-family:'IBM Plex Sans Thai',sans-serif;font-size:16px}\n.wh3m-dot{width:9px;height:9px;border-radius:50%;background:#2E9B63;flex:none;animation:wh3mPulse 1.6s infinite}\n@keyframes wh3mPulse{0%{box-shadow:0 0 0 0 rgba(46,155,99,.5)}100%{box-shadow:0 0 0 8px rgba(46,155,99,0)}}\n.wh3m-legend{position:absolute;left:16px;bottom:16px;z-index:3;pointer-events:none;display:flex;gap:14px;flex-wrap:wrap;background:rgba(255,255,255,.95);border:1px solid #E7DFDA;border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(70,30,25,.10);font-size:12px;color:#241F1D}\n.wh3m-legend span{display:flex;align-items:center;gap:7px}\n.wh3m-legend i{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.08)}\n.wh3m-legend[hidden]{display:none}\n.wh3m-note{position:absolute;right:16px;bottom:16px;z-index:3;font-size:11.5px;color:#7A706B;background:rgba(255,255,255,.9);border:1px solid #E7DFDA;border-radius:999px;padding:5px 12px;pointer-events:none}\n@media (max-width:760px){.wh3m-note{display:none}.wh3m-card{min-width:0;padding:10px 12px}.wh3m-card .v{font-size:17px}}\n@media (prefers-reduced-motion:reduce){.wh3m-dot{animation:none}}";
 export function createMenus3D(){
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let ROOT=null, simT=0;
@@ -679,7 +679,7 @@ function buildTransfer(){
 
 
 const SCN={
-  out:{build:()=>buildWorld(),cam:{offset:[70,52,62],target:[18,0,-8],fit:{x:[0,38],y:[0,6],z:[-30,14]}},legend:[[C.red,'LineScan 1–4 → Dock 1–4'],['#F2B705','โฟล์คลิฟต์เติมสินค้าเข้าไลน์'],[C.kraft,'ลานพักก่อนขึ้นไลน์']]},
+  out:{build:()=>buildWorld(),cam:{offset:[70,52,62],target:[18,0,-8],fit:{x:[-30,42],y:[0,6],z:[-36,20]}},legend:[[C.red,'LineScan 1–4 → Dock 1–4'],['#F2B705','โฟล์คลิฟต์เติมสินค้าเข้าไลน์'],[C.kraft,'ลานพักก่อนขึ้นไลน์']]},
   in:{build:()=>buildDockYard('in'),cam:{offset:[70,56,66],target:[0,0,-8],fit:{x:[-24,24],y:[0,6],z:[-34,14]}},legend:[['#B4650A','รอตรวจรับ'],['#2E6B4F','ตรวจแล้ว'],[C.red,'รอเข้าชั้นวาง'],['#5A5451','ส่งเข้าชั้นวาง']]},
   ret:{build:()=>buildDockYard('ret'),cam:{offset:[70,56,66],target:[0,0,-8],fit:{x:[-24,24],y:[0,6],z:[-34,14]}},legend:[['#B4650A','รอตรวจสภาพ'],['#2E6B4F','ขายได้'],[C.red,'ชำรุด'],['#5A5451','คืนผู้ผลิต']]},
   ship:{build:()=>buildTransport(),cam:{offset:[60,62,70],target:[0,0,0],fit:{x:[-58,58],y:[0,6],z:[-58,58]}},legend:[['#2E9B63','ส่งถึงแล้ว'],['#E0952B','กำลังจัดส่ง'],['#B9B1AC','รอออกจากคลัง']]},
@@ -691,7 +691,7 @@ const SCN={
 };
 if(!document.getElementById('wh3m-style')){ const st=document.createElement('style'); st.id='wh3m-style'; st.textContent=CSS; document.head.appendChild(st); }
 const stage=document.createElement('div'); stage.className='wh3m-stage';
-stage.innerHTML='<canvas aria-label="ภาพคลังสินค้าสามมิติ"></canvas><div class="wh3m-cards"></div><div class="wh3m-legend" hidden></div><div class="wh3m-note">เลื่อนลูกกลิ้งเพื่อซูม · ลากเพื่อเลื่อน · ดับเบิลคลิกกลับมุมเดิม</div>';
+stage.innerHTML='<canvas aria-label="ภาพคลังสินค้าสามมิติ"></canvas><div class="wh3m-cards"></div><div class="wh3m-legend" hidden></div>';
 const q=s=>stage.querySelector(s), canvas=q('canvas'), legendEl=q('.wh3m-legend'), cardsEl=q('.wh3m-cards');
 let renderer; try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true}); }catch(e){ return {show(){},hide(){},setCards(){}}; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -699,7 +699,7 @@ const scene=new THREE.Scene(); scene.background=new THREE.Color('#FFFFFF');
 const camera=new THREE.OrthographicCamera(-1,1,1,-1,-600,900);
 const controls=new OrbitControls(camera,canvas);
 controls.enableRotate=false; controls.enableDamping=true; controls.dampingFactor=.1; controls.screenSpacePanning=true; controls.minZoom=.6; controls.maxZoom=4;
-controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}; controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};
+controls.enableZoom=false; controls.enablePan=false; controls.enabled=false; /* LOCKED-VIEW: ภาพนิ่ง ไม่ซูม ไม่เลื่อน */
 scene.add(new THREE.HemisphereLight(0xffffff,0xc9c0bb,.6));
 const sun=new THREE.DirectionalLight(0xfff6ee,.52); sun.position.set(-30,95,40); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:340}); sun.shadow.bias=-.0005; scene.add(sun); scene.add(sun.target);
@@ -708,13 +708,13 @@ function disposeRoot(){ if(!ROOT) return; scene.remove(ROOT); ROOT.traverse(o=>{
 function fit(){ if(!FIT) return;
   camera.lookAt(controls.target); camera.updateMatrixWorld(); const inv=camera.matrixWorldInverse, v=new THREE.Vector3(); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   for(const x of FIT.x) for(const y of FIT.y) for(const z of FIT.z){ v.set(x,y,z).applyMatrix4(inv); x0=Math.min(x0,v.x); x1=Math.max(x1,v.x); y0=Math.min(y0,v.y); y1=Math.max(y1,v.y); }
-  const pad=cardsEl.children.length?Math.min(.35,96/H):.03, bpad=legendEl.hidden?.02:Math.min(.12,56/H), aspect=W/(H*(1-pad-bpad));
-  let hw=(x1-x0)/2*1.02, hh=(y1-y0)/2*1.03; if(hw/hh>aspect) hh=hw/aspect; else hw=hh*aspect;
+  const hasCards=cardsEl.children.length&&getComputedStyle(cardsEl).display!=='none', pad=hasCards?Math.min(.35,96/H):.03, bpad=legendEl.hidden?.02:Math.min(.12,56/H), aspect=W/(H*(1-pad-bpad));
+  const mg=(W/H)<1.15?1.22:1; /* กรอบแคบ/สูง (ภาพอยู่คอลัมน์ซ้าย) → เผื่อขอบเพิ่มไม่ให้ภาพถูกตัด */
+  let hw=(x1-x0)/2*1.02*mg, hh=(y1-y0)/2*1.03*mg; if(hw/hh>aspect) hh=hw/aspect; else hw=hh*aspect;
   const full=hh/(1-pad-bpad); hw=full*W/H; const cx=(x0+x1)/2;
   camera.left=cx-hw; camera.right=cx+hw; camera.bottom=(y0+y1)/2-hh-full*2*bpad; camera.top=camera.bottom+full*2; camera.updateProjectionMatrix(); }
 function resize(){ const r=stage.getBoundingClientRect(); if(!r.width||!r.height) return; W=r.width; H=r.height; renderer.setSize(W,H,false); fit(); }
 new ResizeObserver(resize).observe(stage);
-canvas.addEventListener('dblclick',()=>{ if(!HOME) return; controls.target.copy(HOME.t); camera.position.copy(HOME.p); camera.zoom=1; camera.updateProjectionMatrix(); });
 function setCards(cards){ cardsEl.innerHTML=(cards||[]).map(c=>`<div class="wh3m-card"><div class="l">${c.label}</div><div class="v${c.text?' t':''}">${c.dot?'<i class="wh3m-dot"></i>':''}${c.value}${c.unit?`<small>${c.unit}</small>`:''}</div></div>`).join(''); fit(); }
 function show(key,host,cards){
   if(!SCN[key]||!host) return;

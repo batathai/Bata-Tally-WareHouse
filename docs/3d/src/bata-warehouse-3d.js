@@ -645,6 +645,7 @@ if(opts.hideOverlay){ ['.brand-card','.stats','.controls'].forEach(q=>{ const e=
 if(opts.noDetails){ pickables.length=0; openInfo(null); }
 if(opts.fixedView){ const fv=opts.fixedView===true?{}:opts.fixedView;
   controls.enableRotate=false; controls.enableZoom=!!fv.zoom; controls.enablePan=!!fv.zoom; controls.autoRotate=false;
+  if(!fv.zoom){ controls.enabled=false; canvas.style.touchAction='pan-y'; } /* LOCKED-VIEW */
   if(fv.zoom){ controls.screenSpacePanning=true; controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}; controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN}; }
   const c=$('.controls'); if(c) c.hidden=true; root.classList.add('bw3d-fixed');
   controls.target.set(...(fv.target||[0,0,0])); camera.position.copy(controls.target).add(new THREE.Vector3(...(fv.offset||[56,47,83])));

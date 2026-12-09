@@ -4,6 +4,41 @@ All notable changes to this project are documented here. Format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), grouped
 by date.
 
+## 2026-12-10
+
+### Changed
+- **ธีมขาว-แดง Bata ตลอด:** `index.html` ไม่ตามโหมดมืดของเครื่องอีกต่อไป
+  (ปิด `prefers-color-scheme: dark` ด้วย `@media not all`, เพิ่ม `<meta name="color-scheme" content="light">`);
+  ปุ่ม All/Warehouse ที่เลือกอยู่เป็นสีแดงแบรนด์.
+- **หน้า Login ใหม่:** พื้นหลังภาพคลังสินค้า `Index/login-scene.jpg` (`background-size: cover`,
+  `left bottom`) การ์ดล็อกอินกว้าง 400px (380px เมื่อจอ <1100px) อยู่ขวา กึ่งกลางแนวตั้ง มีไอคอนอีเมล/รหัสผ่าน
+  ปุ่มแสดงรหัสผ่าน (`LOGIN-EYE`) และแถบ Goods Receiving/Dispatch/Stock Control. จอ <820px: ภาพอยู่บน การ์ดอยู่ล่าง.
+  `id` ของฟอร์ม (`loginForm`, `loginEmail`, `loginPassword`, `loginBtn`, `loginError`) และ logic ล็อกอินไม่เปลี่ยน.
+  เปลี่ยนรูปแล้วให้เพิ่มเลข `?v=` ท้าย `login-scene.jpg` ใน CSS เพื่อกันแคช.
+- **3D ทุกเมนู (และหน้าแรก) ล็อกกล้อง:** ปิดซูม/เลื่อน/ดับเบิลคลิก ตัดข้อความ "เลื่อนลูกกลิ้งเพื่อซูม"
+  (`docs/3d/src/*` แล้ว build เป็น `Index/bata-*-3d.bundle.js`, ค้นหา `LOCKED-VIEW`).
+  ขยายกรอบ fit ให้ภาพไม่ถูกตัดเมื่ออยู่ในคอลัมน์ขวาแคบ.
+- หน้าแรกไม่ใช้แท่งกราฟสมมติ (`sparkBars`) อีก.
+
+### Added
+- `Index/smart-dash.js` (SMART-DASH v3): จัดหน้าเมนูที่มี 3D — **3D อยู่ขวาสุดแบบคงที่** ซ้ายเป็นตัวกรอง/ตารางเดิม.
+  เมนูที่ใช้ API สด (จ่ายสินค้าออก/โอน/คืนคลัง) มีแถบ "สรุปตามช่วงวันที่เลือก" (จำนวนใบ/คู่/อุปกรณ์เสริม/มูลค่า)
+  รวมจากตารางสรุปรายวันที่โหลดอยู่แล้ว ไม่มีกราฟและไม่มีข้อความประเมิน (ผู้ใช้ไม่ต้องการ 2026-12-10).
+  เมนูที่ยังไม่มีข้อมูลแสดงการ์ด "เมนูนี้ยังไม่มีข้อมูลแสดง". เมนูสถานะการส่งของใช้คอลัมน์ 3D แคบกว่า (30%)
+  และตาราง "ติดตามใบจากคลัง" ถูกบีบให้พอดีกรอบ.
+  ถอดออกได้โดยลบบรรทัด `<script src="smart-dash.js">` (SMART-DASH) ใน index.html.
+
+### Fixed
+- `shipping-tabs.js` (v=2): แท็บ "คลัง → สาขา" ทำให้หน้าเปล่า เพราะ `select()` ซ่อน child ของ `#view-shipment`
+  ทีละตัว แต่ SMART-DASH ห่อเนื้อหาไว้ใน `.sd-grid > .sd-right` จึงซ่อนทั้งกรอบ — แก้ให้วนที่ `.sd-right`.
+
+### Deploy
+- คัดลอกไปเครื่อง B (ไม่ต้อง restart): `Index/index.html`, `smart-dash.js`, `shipping-tabs.js`,
+  `login-scene.jpg`, `bata-menus-3d.bundle.js`, `bata-warehouse-3d.bundle.js` แล้ว Ctrl+F5.
+- ข้อความใหม่ยังไม่มีคำแปล EN ใน `i18n.js`. ไฟล์รูปเก่า `login-bg*.jpg`, `login-art.jpg` ไม่ได้ใช้แล้ว
+  (ลบได้); backup `*.bak-*` ไม่ต้อง deploy; โฟลเดอร์ `_to_delete/` ไว้ทิ้ง.
+- ยังไม่ได้ commit/push ขึ้น GitHub (GitHub ตามหลังเครื่อง A — ดู CLAUDE.md ก่อนทำ).
+
 ## 2026-09-26
 
 ### Added

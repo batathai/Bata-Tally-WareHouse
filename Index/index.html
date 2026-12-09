@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bata WMS</title>
+<meta name="color-scheme" content="light">
+<title>BATA Tally Warehouse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,7 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root{
-    --bg: #F7F5F3;
+    --bg: #FFFFFF;
     --panel: #FFFFFF;
     --panel-2: #FBF1F1;
     --ink: #241F1D;
@@ -31,7 +32,7 @@
     font-synthesis: none;
   }
   :root:not([data-theme="light"]) {
-    @media (prefers-color-scheme: dark) {
+    @media not all /* LIGHT-ONLY: ขาว-แดง Bata ตลอด ไม่ตามโหมดมืดของเครื่อง */ {
       --bg: #1B1211;
       --panel: #241816;
       --panel-2: #2C1917;
@@ -78,43 +79,53 @@
 
   /* ---------- Login screen ---------- */
   .login-screen{
-    position:fixed; inset:0; z-index:100;
-    background:var(--bg);
-    display:flex; align-items:center; justify-content:center;
-    padding:20px;
+    position:fixed; inset:0; z-index:100; overflow:auto;
+    width:100%; min-height:100dvh; margin:0; padding:0; max-width:none;
+    background:#F8F9FD url("login-scene.jpg?v=3") no-repeat left bottom / cover;
+    display:flex;
   }
-  .login-card{
-    width:100%; max-width:360px;
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:32px 28px;
-  }
-  .login-card .brandmark{
-    font-weight:700; font-size:22px; color:var(--brand);
-    margin-bottom:4px;
-  }
-  .login-card .sub{ font-size:12.5px; color:var(--ink-soft); margin-bottom:24px; }
+  .login-side{ position:relative; width:100%; min-height:100%; display:flex; align-items:center; justify-content:flex-end; padding:24px clamp(24px,6vw,120px); }
+  .login-card{ position:relative; width:100%; max-width:400px; background:#fff; border:1px solid #F3E1E4; border-radius:16px; padding:30px 28px 22px; box-shadow:0 14px 40px rgba(142,10,32,.12); color:#241F1D; }
+  .login-card .org{ font-size:12px; color:#6F6560; margin-bottom:6px; }
+  .login-card .org b{ color:#C8102E; font-style:italic; font-size:15px; margin-right:6px; }
+  .login-card .brandmark{ font-weight:800; font-size:22px; color:#241F1D; margin-bottom:2px; }
+  .login-card .brandmark b{ color:#C8102E; font-style:italic; font-weight:800; }
+  .login-card .sub{ font-size:13px; color:#6F6560; margin-bottom:20px; }
   .field{ margin-bottom:14px; }
-  .field label{ display:block; font-size:12px; color:var(--ink-soft); margin-bottom:5px; }
+  .field label{ display:block; font-size:12.5px; font-weight:500; color:#241F1D; margin-bottom:6px; }
+  .field .iw{ position:relative; }
+  .field .iw>svg.ic{ position:absolute; left:14px; top:50%; width:18px; height:18px; transform:translateY(-50%); stroke:#C8102E; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
   .field input{
-    width:100%; padding:10px 12px;
-    border:1px solid var(--line); border-radius:3px;
-    background:var(--bg); color:var(--ink);
-    font-family:inherit; font-size:13.5px;
+    width:100%; padding:10px 12px 10px 40px;
+    border:1px solid #F0D4D8; border-radius:10px;
+    background:#fff; color:#241F1D;
+    font-family:inherit; font-size:14px;
   }
-  .field input:focus{ outline:2px solid var(--brand); outline-offset:1px; }
+  .field input:focus{ outline:2px solid #C8102E; outline-offset:1px; }
+  .field .eye{ position:absolute; right:8px; top:50%; transform:translateY(-50%); width:34px; height:34px; border:0; background:none; cursor:pointer; color:#C8102E; display:flex; align-items:center; justify-content:center; }
+  .field .eye svg{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .btn{
     width:100%; padding:11px 12px;
-    background:var(--brand); color:#fff;
-    border:none; border-radius:3px;
-    font-size:13.5px; font-weight:600; cursor:pointer;
+    background:linear-gradient(180deg,#E0213F,#B50D28); color:#fff;
+    border:none; border-radius:10px;
+    font-size:14.5px; font-weight:600; cursor:pointer;
+    box-shadow:0 6px 14px rgba(200,16,46,.25);
   }
-  .btn:hover{ background:var(--brand-dark); }
+  .btn:hover{ background:linear-gradient(180deg,#C8102E,#8E0A20); }
   .btn:disabled{ opacity:.6; cursor:default; }
   .login-error{
     font-size:12.5px; color:var(--brand);
     margin:-4px 0 14px; min-height:1em;
+  }
+  .login-feat{ display:flex; margin-top:20px; padding-top:16px; border-top:1px solid #F0E2E4; }
+  .login-feat div{ flex:1; text-align:center; font-size:12px; color:#4A4240; }
+  .login-feat div+div{ border-left:1px solid #F0E2E4; }
+  .login-feat svg{ display:block; margin:0 auto 5px; width:28px; height:28px; stroke:#C8102E; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  @media (max-width:1100px){ .login-card{ max-width:380px; } }
+  @media (max-width:820px){
+    .login-screen{ background-size:100% auto; background-position:center top; }
+    .login-side{ justify-content:center; align-items:flex-start; padding:calc(100vw * 941 / 1672 + 6px) 18px 28px; }
+    .login-card{ max-width:420px; }
   }
 
   .shell{
@@ -425,7 +436,7 @@
   .scope-toggle .live-btn{ border-radius:0; }
   .scope-toggle .live-btn:first-child{ border-radius:3px 0 0 3px; }
   .scope-toggle .live-btn:last-child{ border-radius:0 3px 3px 0; border-left:none; }
-  .scope-toggle .live-btn.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .scope-toggle .live-btn.active{ background:var(--brand); color:var(--brand-ink); border-color:var(--brand); }
   .live-pager{ display:flex; gap:8px; align-items:center; margin-top:12px; justify-content:flex-end; font-size:12.5px; color:var(--ink-soft); }
   td.num, th.num{ text-align:right; font-family:'Space Grotesk',sans-serif; }
 
@@ -448,27 +459,15 @@
     table{ display:block; overflow-x:auto; }
   }
 
-  /* 3D-WAREHOUSE: icon rail sidebar (desktop) + full-height 3D home */
+  /* 3D-WAREHOUSE: sidebar shows menu names again (icon rail removed) */
   @media (min-width: 721px){
     .shell.ready{ height:100vh; overflow:hidden; }
     .shell.ready .main{ overflow-y:auto; height:100vh; }
-    .sidebar{ width:76px; flex:0 0 76px; padding:18px 0 18px; align-items:center; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
-    .sidebar::-webkit-scrollbar{ display:none; }
-    .side-brand{ flex-direction:column; align-items:center; gap:0; padding:2px 0 14px; }
-    .side-brand .mark{ font-size:15px; }
-    .side-brand .sub{ font-size:9px; letter-spacing:.12em; }
-    .side-label{ font-size:0; padding:0; height:1px; width:36px; background:var(--sidebar-line); margin:10px auto; flex:none; }
-    .nav-group{ display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; }
-    .nav-item{ position:relative; width:48px; height:44px; padding:0; justify-content:center; border-radius:12px; border-left:none !important; opacity:.62; flex:none; }
-    .nav-item svg{ width:20px; height:20px; flex:0 0 20px; }
-    .nav-item .nav-txt{ display:none; }
-    .nav-item:hover{ background:var(--panel-2); opacity:1; }
-    .nav-item.active{ background:var(--brand); color:#fff; opacity:1; box-shadow:0 6px 16px rgba(200,16,46,.28); }
-    .nav-item.active svg{ color:#fff; }
-    .nav-item .nav-badge{ position:absolute; top:4px; right:3px; margin:0; min-width:16px; height:16px; line-height:16px; font-size:10px; padding:0 4px; box-shadow:0 0 0 2px var(--sidebar); }
+    .sidebar{ overflow-y:auto; }
     body.wh3d-home .main{ padding:18px 22px 18px; }
     body.wh3d-home .topline{ margin-bottom:14px; }
   }
+  .rail-tip{ display:none !important; }
   .rail-tip{ position:fixed; z-index:9999; pointer-events:none; background:#241F1D; color:#fff; font-size:12.5px; padding:6px 11px; border-radius:8px;
     white-space:nowrap; box-shadow:0 8px 22px rgba(0,0,0,.18); opacity:0; transform:translateX(-4px); transition:opacity .12s, transform .12s; }
   .rail-tip.on{ opacity:1; transform:none; }
@@ -549,20 +548,28 @@
 
 <!-- ═════════════ LOGIN SCREEN ═════════════ -->
 <div class="login-screen" id="loginScreen">
+  <div class="login-side">
   <form class="login-card" id="loginForm">
-    <div class="brandmark">BATA WMS</div>
+    <div class="org"><b>Bata</b>Bata (Thailand) Limited</div>
+    <div class="brandmark"><b>BATA</b> Tally Warehouse</div>
     <div class="sub">เข้าสู่ระบบด้วยบัญชีที่ได้รับสิทธิ์</div>
     <div class="field">
       <label for="loginEmail">อีเมล</label>
-      <input type="email" id="loginEmail" autocomplete="username" required>
+      <div class="iw"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg><input type="email" id="loginEmail" autocomplete="username" required></div>
     </div>
     <div class="field">
       <label for="loginPassword">รหัสผ่าน</label>
-      <input type="password" id="loginPassword" autocomplete="current-password" required>
+      <div class="iw"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" id="loginPassword" autocomplete="current-password" required><button type="button" class="eye" id="loginEye" aria-label="แสดง/ซ่อนรหัสผ่าน"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     </div>
     <div class="login-error" id="loginError"></div>
-    <button class="btn" type="submit" id="loginBtn">เข้าสู่ระบบ</button>
+    <button class="btn" type="submit" id="loginBtn">เข้าสู่ระบบ →</button>
+    <div class="login-feat">
+      <div><svg viewBox="0 0 24 24"><path d="M9 4h6l1 2h3v14H5V6h3z"/><path d="m9 13 2 2 4-4"/></svg>Goods Receiving</div>
+      <div><svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>Goods Dispatch</div>
+      <div><svg viewBox="0 0 24 24"><path d="M12 3 7 6v5l5 3 5-3V6zM7 11l-4 2.5V19l5 3 4-3M17 11l4 2.5V19l-5 3-4-3"/></svg>Stock Control</div>
+    </div>
   </form>
+  </div>
 </div>
 
 <!-- ═════════════ APP SHELL ═════════════ -->
@@ -571,7 +578,7 @@
   <aside class="sidebar">
     <div class="side-brand">
       <span class="mark">BATA</span>
-      <span class="sub">WMS</span>
+      <span class="sub">TALLY<br>WAREHOUSE</span>
     </div>
 
     <div class="side-label">ภาพรวม</div>
@@ -763,15 +770,15 @@
       <style>
         /* 3D-WAREHOUSE */
         .wh3d-wrap{ position:relative; border-radius:18px; overflow:hidden; border:1px solid #EDE6E2; background:#fff; box-shadow:0 18px 50px rgba(70,30,25,.08); }
-        .wh3d-cards{ position:absolute; top:16px; left:16px; right:16px; display:flex; flex-wrap:wrap; gap:12px; pointer-events:none; z-index:3; }
-        .wh3d-card{ pointer-events:auto; background:rgba(255,255,255,.95); border:1px solid #E7DFDA; border-radius:12px; padding:12px 18px; min-width:170px;
+        .wh3d-cards{ position:absolute; top:16px; left:16px; display:flex; flex-direction:column; gap:8px; width:176px; pointer-events:none; z-index:3; }
+        .wh3d-card{ pointer-events:auto; box-sizing:border-box; width:176px; background:rgba(255,255,255,.95); border:1px solid #E7DFDA; border-radius:10px; padding:8px 12px;
           box-shadow:0 10px 30px rgba(70,30,25,.12), 0 1px 0 rgba(30,20,20,.04); backdrop-filter:blur(6px); }
-        .wh3d-lab{ font-size:12px; color:#7A706B; margin-bottom:4px; white-space:nowrap; }
-        .wh3d-val{ font-family:'Space Grotesk','IBM Plex Sans Thai',sans-serif; font-size:24px; font-weight:600; color:#241F1D; font-variant-numeric:tabular-nums; line-height:1.2; white-space:nowrap; }
-        .wh3d-sync{ display:flex; align-items:center; gap:8px; font-size:20px; }
+        .wh3d-lab{ font-size:11.5px; color:#7A706B; margin-bottom:2px; white-space:nowrap; }
+        .wh3d-val{ font-family:'Space Grotesk','IBM Plex Sans Thai',sans-serif; font-size:19px; font-weight:600; color:#241F1D; font-variant-numeric:tabular-nums; line-height:1.2; white-space:nowrap; }
+        .wh3d-sync{ display:flex; align-items:center; gap:8px; font-size:17px; }
         .wh3d-sync i{ width:9px; height:9px; border-radius:50%; background:#2E9B63; box-shadow:0 0 0 0 rgba(46,155,99,.5); animation:wh3dPulse 1.6s infinite; }
         @keyframes wh3dPulse{ 0%{box-shadow:0 0 0 0 rgba(46,155,99,.5)} 100%{box-shadow:0 0 0 8px rgba(46,155,99,0)} }
-        .wh3d-date input{ font-size:15px; padding:5px 8px; margin-top:2px; }
+        .wh3d-date input{ font-size:13.5px; padding:3px 6px; margin-top:2px; width:100%; box-sizing:border-box; }
         .wh3d-zoom{ position:absolute; right:16px; bottom:16px; display:flex; flex-direction:column; gap:6px; z-index:3; }
         .wh3d-zoom button{ width:38px; height:38px; border-radius:10px; border:1px solid #E7DFDA; background:rgba(255,255,255,.95); font-size:18px; cursor:pointer; color:#241F1D; box-shadow:0 4px 14px rgba(70,30,25,.10); }
         .wh3d-zoom button:hover{ background:#FBF1F1; color:#C8102E; }
@@ -852,7 +859,7 @@
       <div class="section-head"><h3>แจ้งเตือนงานกระทบยอด</h3><div class="hint">งานที่มีไฟล์ตั้งต้นแล้ว รอการยิง</div></div>
       <div id="alertsList"><div class="panel empty-note">กำลังโหลด…</div></div>
     </section>
-    <section class="view" id="view-receive"><div class="wh3m-host" data-scene="in" data-full="1"></div><!-- 3D-MENUS --><div class="panel empty-note" style="display:none">รับสินค้าเข้า — ยังไม่ได้สร้าง UI ส่วนนี้ (เฉพาะ Admin/Warehouse Staff)</div></section>
+    <section class="view" id="view-receive"><div class="wh3m-host" data-scene="in" style="height:460px"></div><!-- 3D-MENUS --><div class="panel empty-note" style="display:none">รับสินค้าเข้า — ยังไม่ได้สร้าง UI ส่วนนี้ (เฉพาะ Admin/Warehouse Staff)</div></section>
     <section class="view" id="view-dispatch"><div class="wh3m-host" data-scene="out" style="height:460px"></div><!-- 3D-MENUS -->
       <div class="live-toolbar">
         <div class="scope-toggle">
@@ -1099,11 +1106,11 @@
     </section>
     <section class="view" id="view-returnocr"><div class="panel empty-note">OCR รับคืนสินค้า — ยังไม่ได้สร้าง UI ส่วนนี้ (เฉพาะ Admin/Warehouse Staff)</div></section>
     <section class="view" id="view-master"><div class="panel empty-note">มาสเตอร์ดาต้า — ยังไม่ได้สร้าง UI ส่วนนี้</div></section>
-    <section class="view" id="view-stockcount"><div class="wh3m-host" data-scene="count" data-full="1"></div><!-- 3D-MENUS --><div class="panel empty-note" style="display:none">ตรวจนับสต็อก — ยังไม่ได้สร้าง UI ส่วนนี้ (เฉพาะ Admin/Warehouse Staff)</div></section>
-    <section class="view" id="view-stockaudit"><div class="wh3m-host" data-scene="audit" data-full="1"></div><!-- 3D-MENUS --><div class="panel empty-note" style="display:none">ตรวจสอบสต็อก — ยังไม่ได้สร้าง UI ส่วนนี้ (เฉพาะ Admin/Warehouse Staff)</div></section>
+    <section class="view" id="view-stockcount"><div id="stockcountDash"></div><!-- STOCKCOUNT-DASH: Dashboard ตรวจนับสต็อก (Index/stockcount-dashboard.js) แทนภาพ 3D จำลองเดิม --></section>
+    <section class="view" id="view-stockaudit"><div class="wh3m-host" data-scene="audit" style="height:460px"></div><!-- 3D-MENUS --><div class="panel empty-note" style="display:none">ตรวจสอบสต็อก — ยังไม่ได้สร้าง UI ส่วนนี้ (เฉพาะ Admin/Warehouse Staff)</div></section>
     <section class="view" id="view-recheckscan"><div class="panel empty-note">ยิงรีเช็ค — ยังไม่ได้สร้าง UI ส่วนนี้ (เฉพาะ Admin/Warehouse Staff)</div></section>
-    <section class="view" id="view-bulklocation"><div class="wh3m-host" data-scene="loc" data-full="1"></div><!-- 3D-MENUS --><div class="panel empty-note" style="display:none">ตำแหน่งจัดเก็บ — ยังไม่ได้สร้าง UI ส่วนนี้ (เฉพาะ Admin/Warehouse Staff)</div></section>
-    <section class="view" id="view-stockonhand"><div class="wh3m-host" data-scene="stock" data-full="1"></div><!-- 3D-MENUS --><div class="panel empty-note" style="display:none">สต็อกคงเหลือ — ยังไม่ได้สร้าง UI ส่วนนี้</div></section>
+    <section class="view" id="view-bulklocation"><div class="wh3m-host" data-scene="loc" style="height:460px"></div><!-- 3D-MENUS --><div class="panel empty-note" style="display:none">ตำแหน่งจัดเก็บ — ยังไม่ได้สร้าง UI ส่วนนี้ (เฉพาะ Admin/Warehouse Staff)</div></section>
+    <section class="view" id="view-stockonhand"><div class="wh3m-host" data-scene="stock" style="height:460px"></div><!-- 3D-MENUS --><div class="panel empty-note" style="display:none">สต็อกคงเหลือ — ยังไม่ได้สร้าง UI ส่วนนี้</div></section>
     <section class="view" id="view-ocrdoc"><div class="panel empty-note">OCR ตรวจเอกสาร — ยังไม่ได้สร้าง UI ส่วนนี้ (เฉพาะ Admin/Warehouse Staff)</div></section>
     <section class="view" id="view-reconcile">
       <div class="live-toolbar">
@@ -2194,7 +2201,7 @@ async function loadShipment(){
   bodyEl.innerHTML = shipState.rows.length === 0
     ? '<tr><td colspan="13" class="empty-note">ไม่พบข้อมูล</td></tr>'
     : shipState.rows.map(r => `
-      <tr>
+      <tr class="live-row" data-live-view="transfer" data-invoice="${shipEsc(r.invoice)}" title="คลิกเพื่อดูไซส์และจำนวน">
         <td>${liveFmtDate(r.documentDate)}</td>
         <td>${shipEsc(r.sender) || '—'}</td>
         <td>${shipEsc(r.receiver) || '—'}</td>
@@ -2304,6 +2311,7 @@ function showView(name){
   if (name === 'return') loadLive('return');
   if (name === 'shipment' && !shipState.loaded) loadShipment(); // SHIPMENT-STATUS
   if (name === 'transport') loadManifest();
+  if (name === 'stockcount' && window.StockCountDash) StockCountDash.mount(document.getElementById('stockcountDash')); // STOCKCOUNT-DASH
   if (name === 'alerts') loadAlerts();
   if (window.wh3d) window.wh3d.suspend(name !== 'home'); // 3D-WAREHOUSE
   document.body.classList.toggle('wh3d-home', name === 'home');
@@ -2951,24 +2959,20 @@ async function loadPermissions(){
   <div class="ld-body" id="ldBody"></div>
 </dialog>
 <!-- WH-TRACE --><script src="wh-trace-ui.js?v=range1"></script>
-<!-- 3D-WAREHOUSE --><script src="bata-warehouse-3d.bundle.js?v=5"></script>
-<!-- 3D-MENUS --><script src="bata-menus-3d.bundle.js?v=1"></script>
+<!-- SHIPPING-TABS --><script src="shipping-tabs.js?v=2"></script>
+<!-- 3D-WAREHOUSE --><script src="bata-warehouse-3d.bundle.js?v=9"></script>
+<!-- 3D-MENUS --><script src="bata-menus-3d.bundle.js?v=6"></script>
+<!-- STOCKCOUNT-DASH --><script src="stockcount-dashboard.js?v=1"></script>
 <script>
 // 3D-MENUS: cards shown on each menu's 3D view (numbers come from the same data as the dashboard)
 function wh3mCards(key){
   function t(id){ var e = document.getElementById(id); return e ? e.textContent : '—'; }
   var synced = { label: 'ข้อมูลอัปเดตล่าสุด', value: t('kpiSyncedAt'), dot: true };
-  var sim = function(name){ return { label: name, value: 'ภาพจำลองการทำงาน', text: true }; };
   switch (key) {
     case 'out': return [{ label: 'รายการจ่ายออก (Dispatch)', value: t('kpiDispatch') }, { label: 'มูลค่ารวม (บาท)', value: t('kpiAmount') }, synced];
     case 'in':  return [{ label: 'รายการรับเข้า (Receiving)', value: t('kpiReceiving') }, synced];
-    case 'ret': return [sim('สินค้าคืนคลัง'), synced];
-    case 'trf': return [sim('โอนสินค้าระหว่างคลัง'), synced];
-    case 'ship': return [sim('รถออกส่งสาขา'), synced];
-    case 'loc': return [sim('ตำแหน่งจัดเก็บ')];
-    case 'stock': return [sim('สต็อกคงเหลือ')];
-    case 'audit': return [sim('ตรวจสอบสต็อก')];
-    case 'count': return [sim('ตรวจนับสต็อก')];
+    case 'ret': case 'trf': case 'ship': return [synced];  // ไม่แสดงการ์ด "ภาพจำลอง" อีกต่อไป
+    case 'loc': case 'stock': case 'audit': case 'count': return [];
   }
   return [];
 }
@@ -3011,17 +3015,19 @@ function wh3mCards(key){
   try {
     window.wh3d = BataWarehouse3D.mountWarehouse3D(el, {
       data: window._wh3dPending || { siteName: 'คลังสินค้ากลาง บางนา' },
-      fixedView: { zoom: true, offset: [87, 56, 50], target: [-3, 0, -8],
-                   fit: { x: [-46, 40], y: [0, 7], z: [-32, 18], padTop: 70 } },
+      fixedView: { zoom: false, offset: [87, 56, 50], target: [-3, 0, -8],
+                   fit: { x: [-46, 40], y: [0, 7], z: [-32, 18], padTop: 0 } },
       hideOverlay: true,    // cards are drawn by this page
       noDetails: true       // animation only, no click details
     });
     // double-click the picture to return to the full view
-    document.getElementById('warehouse3d').addEventListener('dblclick', function(){ window.wh3d.resetZoom(); });
     var home = document.getElementById('view-home');
     if (home && !home.classList.contains('active')) window.wh3d.suspend(true);
   } catch (e) { console.error('3D warehouse', e); el.style.display = 'none'; }
 })();
 </script>
+<!-- SMART-DASH --><script src="smart-dash.js?v=3"></script>
+<!-- I18N --><script src="i18n.js?v=2"></script>
+<script>/* LOGIN-EYE */(function(){var b=document.getElementById("loginEye"),i=document.getElementById("loginPassword");if(b&&i)b.addEventListener("click",function(){i.type=i.type==="password"?"text":"password";});})();</script>
 </body>
 </html>

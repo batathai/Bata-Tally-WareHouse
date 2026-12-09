@@ -102,6 +102,9 @@ KPIs, etc.) have data to show without querying MySQL on every page load.
 | `Index/index.html` | The entire public app: login, sidebar nav, Home KPIs, all views. Single-file (HTML+CSS+JS), talks to Supabase via `@supabase/supabase-js` (CDN) and, for the live views, to `api-server.js` over `/api/:view`. |
 | `api-server.js` | Express server. Serves `Index/` as static files **and** a `/api/:view` route (`dispatch`, `receiving`, or `receiving-return`) that queries MySQL directly, plus `/api/:view/detail`. Registers the modules below **before** `/api/:view`. LAN/VPN-only, no auth. Runs on machine B as the `BataWMS` service. |
 | `shipment-status.js`, `article-trace.js`, `wh-trace.js`, `regroup-check.js` | API modules registered by `api-server.js` (สถานะการส่งของ, Article trace, warehouse trace, เช็คตามใบ Regroup). Must be deployed to machine B together with `api-server.js` — a missing one stops the server from starting. |
+| `Index/smart-dash.js` | จัดหน้าเมนูที่มีภาพ 3D (3D ขวาสุด คงที่ / ตัวกรอง+ตารางซ้าย) และแถบสรุปตามช่วงวันที่ของเมนู live. ห่อเนื้อหา view ไว้ใน `.sd-grid > .sd-left/.sd-right` ตอนโหลด — **โค้ดอื่นที่วน `view.children` ต้องวนที่ `.sd-right`** (เคยทำให้แท็บ "คลัง → สาขา" หน้าเปล่า, ดู `shipping-tabs.js`). ถอดออกได้โดยลบ `<script>`. |
+| `Index/login-scene.jpg` | พื้นหลังหน้า Login (16:9, `cover`, `left bottom`). เปลี่ยนรูปแล้วต้องเพิ่ม `?v=` ใน CSS `.login-screen`. |
+| `Index/shipping-tabs.js` | รวมการส่งของไว้ในเมนู "สถานะการส่งของ" 4 แท็บ (ซ่อนเมนูโอน/คืนคลังเดิม). |
 | `Index/regroup-check.html` | Standalone "เช็คตามใบ Regroup" page (not yet a menu inside `index.html`, **no login**). See section below. |
 | `sync.js` | MySQL → Supabase sync, per table: incremental (by `updatedAt` watermark) → reconcile (re-upsert last `RECONCILE_DAYS`=14 days, delete Supabase rows whose Id no longer exists in MySQL) → verify (daily counts/sums vs Supabase RPCs `dispatch_daily_check`/`receiving_daily_check`, last `VERIFY_DAYS`=7). Runs once at start, then on `SCHEDULE`; `node sync.js --once` = one run then exit. Runs on machine B as the `BataSync` service. |
 | `DEPLOYMENT.md` | Where the app runs (machine A/B), NSSM services, deploy workflow, data-freshness findings, troubleshooting, open items. Takes precedence over README if they disagree. |
@@ -374,6 +377,18 @@ are easy to get wrong:
   conditions) is the single place that defines what each `/api/:view`
   route actually queries — adding a live-backed menu usually means adding
   an entry there plus a matching one in `LIVE_TABLE` in `Index/index.html`.
+
+## UI theme & layout (recorded 2026-12-10)
+
+- **ธีมขาว-แดง Bata เท่านั้น** — ไม่มีโหมดมืด (ปิด `prefers-color-scheme: dark` ใน `index.html` โดยตั้งใจ ตามที่ผู้ใช้สั่ง
+  ผู้ใช้เครื่องที่ตั้งโหมดมืดจะเห็นขาว-แดงเหมือนกัน). ตัวแปรสีหลัก `--brand:#C8102E`. `regroup-check.html` ยังมีโหมดมืดอยู่ (ยังไม่ได้แก้).
+- **ภาพ 3D ทุกเมนูล็อกกล้อง** (ไม่ซูม/ไม่หมุนเอง/ไม่เลื่อน) และ **อยู่ขวาสุดของเนื้อหา** — โค้ด engine ใน `docs/3d/src/*`
+  (ค้น `LOCKED-VIEW`), build ด้วย three@0.128.0 + esbuild (`--format=iife`) เป็น `Index/bata-*-3d.bundle.js`. อย่าอัปเกรด three.
+- **Dashboard เมนูต่างๆ เรียบง่ายโดยตั้งใจ**: ผู้ใช้เลือกแค่ช่วงวันที่ → ดูตัวเลข/ตาราง. ไม่เอากราฟ ตารางวิเคราะห์ หรือข้อความ
+  "insight" (ผู้ใช้บอกว่าเป็นการกดดันคนดูและอ่านยาก; โปรแกรมนี้ใช้ track/report ข้อมูลคลังเท่านั้น). v1 ที่มีกราฟเก็บเป็น `smart-dash.js.bak-v1`.
+- หน้า Login: การ์ด 400px ด้านขวา ภาพคลังเต็มหน้า; ไม่แตะ logic ล็อกอิน (Supabase) และสวิตช์ TH/EN.
+- Deploy ไฟล์ `Index/` ไม่ต้อง restart service; ผู้ใช้ต้อง Ctrl+F5. เปลี่ยน JS/รูปแล้วเพิ่ม `?v=` ที่ `<script>`/CSS กันแคช.
+- ไฟล์ `*.bak-*` ใน `Index/` เป็น backup ชั่วคราว ไม่ต้อง deploy/commit.
 
 ## Working conventions for this repo
 
