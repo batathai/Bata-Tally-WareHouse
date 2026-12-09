@@ -502,6 +502,10 @@
   .ship-diag .cols{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .ship-scroll{ overflow-x:auto; }
   .ship-scroll th, .ship-scroll .tag{ white-space:nowrap; }
+  th[data-ship-sort], .sd-sortable th{ cursor:pointer; user-select:none; }
+  th[data-ship-sort]::after, .sd-sortable th::after{ content:attr(data-arrow); color:var(--brand); }
+  th[data-ship-sort]:hover, .sd-sortable th:hover{ color:var(--brand); }
+  th.sorted{ color:var(--brand); }
   @media (max-width:980px){ .ship-kpis{ grid-template-columns:repeat(2,1fr); } .ship-diag .cols{ grid-template-columns:1fr; } }
 
   /* ARTICLE-TRACE v6 — ค้นหาตาม Article (จ่ายสินค้าออก) */
@@ -1045,11 +1049,11 @@
         <table>
           <thead>
             <tr>
-              <th>วันที่ส่ง</th><th>ผู้ส่ง</th><th>ผู้รับ</th><th>เลขที่เอกสาร</th>
-              <th class="num">ส่ง (คู่)</th><th class="num">ส่ง (อุปกรณ์)</th>
-              <th class="num">รับ (คู่)</th><th class="num">รับ (อุปกรณ์)</th>
-              <th class="num">ต่าง (คู่)</th><th class="num">ต่าง (อุปกรณ์)</th>
-              <th class="num">ยอดส่ง</th><th>สถานะ</th><th>วันที่รับ / ค้าง</th>
+              <th data-ship-sort="documentDate">วันที่ส่ง</th><th data-ship-sort="sender">ผู้ส่ง</th><th data-ship-sort="receiver">ผู้รับ</th><th data-ship-sort="invoice">เลขที่เอกสาร</th>
+              <th class="num" data-ship-sort="pair">ส่ง (คู่)</th><th class="num" data-ship-sort="accessories">ส่ง (อุปกรณ์)</th>
+              <th class="num" data-ship-sort="rcvPair">รับ (คู่)</th><th class="num" data-ship-sort="rcvAccessories">รับ (อุปกรณ์)</th>
+              <th class="num" data-ship-sort="diffPair">ต่าง (คู่)</th><th class="num" data-ship-sort="diffAccessories">ต่าง (อุปกรณ์)</th>
+              <th class="num" data-ship-sort="totalAmount">ยอดส่ง</th><th data-ship-sort="statusLabel">สถานะ</th><th data-ship-sort="daysOpen">วันที่รับ / ค้าง</th>
             </tr>
           </thead>
           <tbody id="shipBody"><tr><td colspan="13" class="empty-note">กำลังโหลด…</td></tr></tbody>
@@ -2126,7 +2130,7 @@ document.addEventListener('click', e => {
 // Uses its own data-ship-* attributes on purpose: the generic data-live
 // handlers above would call loadLive() with a view that has no LIVE_TABLE
 // entry. Backed by GET /api/shipment-status (shipment-status.js).
-const shipState = { page: 1, status: '', rows: [], loaded: false };
+const shipState = { page: 1, status: '', rows: [], loaded: false, sort: '', dir: 'asc' }; // SHIP-SORT
 const SHIP_PAGE_SIZE = 100;
 const SHIP_TAG = { onway: 'ship-onway', partial: 'out', over: 'wait', complete: 'in' };
 const SHIP_TITLE = { '': 'ทุกสถานะ', onway: 'กำลังส่ง', partial: 'รับบางส่วน', over: 'รับเกิน', complete: 'รับครบ' };
@@ -2141,6 +2145,7 @@ function shipSetDefaultDates(){
 function shipFilters(){
   const out = { page: shipState.page, pageSize: SHIP_PAGE_SIZE };
   if (shipState.status) out.status = shipState.status;
+  if (shipState.sort) { out.sort = shipState.sort; out.dir = shipState.dir; }
   document.querySelectorAll('[data-ship-filter]').forEach(el => {
     const v = el.value.trim();
     if (v) out[el.getAttribute('data-ship-filter')] = v;
@@ -2189,6 +2194,7 @@ async function loadShipment(){
   }
 
   shipState.rows = data.rows || [];
+  shipSortRows(); // SHIP-SORT: เซิร์ฟเวอร์เรียงทั้งชุดแล้ว (ถ้าเป็นเวอร์ชันใหม่) — เรียงซ้ำฝั่งหน้าเว็บเพื่อให้ใช้ได้ทั้งสองกรณี
   shipState.loaded = true;
 
   for (const [st, s] of Object.entries(data.summary || {})) {
@@ -2223,6 +2229,38 @@ async function loadShipment(){
     (data.truncated ? ' · ข้อมูลเกิน 20,000 ใบ แสดงไม่ครบ กรุณาลดช่วงวันที่' : '') +
     (data.matchKey === 'invoice' ? ' · จับคู่ด้วยเลขที่เอกสารอย่างเดียว' : '');
 }
+
+// SHIP-SORT: คลิกหัวตารางเพื่อเรียง (คลิกซ้ำสลับ น้อย→มาก / มาก→น้อย)
+function shipCmp(a, b){
+  const na = a === null || a === undefined || a === '', nb = b === null || b === undefined || b === '';
+  if (na || nb) return na === nb ? 0 : (na ? 1 : -1); // ค่าว่างอยู่ท้ายเสมอ
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  return String(a).localeCompare(String(b), 'th', { numeric: true });
+}
+function shipSortRows(){
+  const k = shipState.sort; if (!k) return;
+  const dir = shipState.dir === 'desc' ? -1 : 1;
+  shipState.rows = shipState.rows.map((r, i) => [r, i]).sort((x, y) => {
+    const a = x[0][k], b = y[0][k];
+    const blank = v => v === null || v === undefined || v === '';
+    if (blank(a) || blank(b)) return (blank(a) - blank(b)) || (x[1] - y[1]); // ว่างไว้ท้าย ไม่กลับตาม dir
+    return (shipCmp(a, b) * dir) || (x[1] - y[1]);
+  }).map(x => x[0]);
+}
+function shipMarkSort(){
+  document.querySelectorAll('th[data-ship-sort]').forEach(th => {
+    const on = th.getAttribute('data-ship-sort') === shipState.sort;
+    th.classList.toggle('sorted', on);
+    th.setAttribute('aria-sort', on ? (shipState.dir === 'desc' ? 'descending' : 'ascending') : 'none');
+    th.dataset.arrow = on ? (shipState.dir === 'desc' ? ' ▼' : ' ▲') : '';
+  });
+}
+document.querySelectorAll('th[data-ship-sort]').forEach(th => th.addEventListener('click', () => {
+  const k = th.getAttribute('data-ship-sort');
+  if (shipState.sort === k) shipState.dir = shipState.dir === 'asc' ? 'desc' : 'asc';
+  else { shipState.sort = k; shipState.dir = th.classList.contains('num') ? 'desc' : 'asc'; }
+  shipState.page = 1; shipMarkSort(); loadShipment();
+}));
 
 function shipExportCsv(){
   const rows = shipState.rows;
@@ -2288,7 +2326,7 @@ document.querySelectorAll('[data-ship-action]').forEach(el =>
     if (a === 'reset') {
       document.querySelectorAll('[data-ship-filter]').forEach(i => { i.value = ''; });
       shipSetDefaultDates();
-      shipState.status = ''; shipState.page = 1; loadShipment();
+      shipState.status = ''; shipState.page = 1; shipState.sort = ''; shipMarkSort(); loadShipment();
     } else if (a === 'export') shipExportCsv();
     else if (a === 'diagnose') shipDiagnose();
     else if (a === 'prev') { if (shipState.page > 1) { shipState.page--; loadShipment(); } }
@@ -2959,7 +2997,7 @@ async function loadPermissions(){
   <div class="ld-body" id="ldBody"></div>
 </dialog>
 <!-- WH-TRACE --><script src="wh-trace-ui.js?v=range1"></script>
-<!-- SHIPPING-TABS --><script src="shipping-tabs.js?v=2"></script>
+<!-- SHIPPING-TABS --><script src="shipping-tabs.js?v=3"></script>
 <!-- 3D-WAREHOUSE --><script src="bata-warehouse-3d.bundle.js?v=9"></script>
 <!-- 3D-MENUS --><script src="bata-menus-3d.bundle.js?v=6"></script>
 <!-- STOCKCOUNT-DASH --><script src="stockcount-dashboard.js?v=1"></script>
@@ -3026,7 +3064,7 @@ function wh3mCards(key){
   } catch (e) { console.error('3D warehouse', e); el.style.display = 'none'; }
 })();
 </script>
-<!-- SMART-DASH --><script src="smart-dash.js?v=3"></script>
+<!-- SMART-DASH --><script src="smart-dash.js?v=4"></script>
 <!-- I18N --><script src="i18n.js?v=2"></script>
 <script>/* LOGIN-EYE */(function(){var b=document.getElementById("loginEye"),i=document.getElementById("loginPassword");if(b&&i)b.addEventListener("click",function(){i.type=i.type==="password"?"text":"password";});})();</script>
 </body>

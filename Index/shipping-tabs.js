@@ -61,6 +61,21 @@
   dailyPanel.style.cssText = 'margin-bottom:22px;max-height:320px;overflow:auto';
   dailyPanel.innerHTML = '<table><thead><tr><th>วันที่ส่ง</th><th class="num">จำนวนใบ</th><th class="num">คู่</th>' +
     '<th class="num">อุปกรณ์เสริม</th><th class="num">ยอดส่ง</th></tr></thead><tbody></tbody></table>';
+  // SHIP-SORT: คลิกหัวตารางสรุปรายวันเพื่อเรียง (ข้อมูลทุกวันโหลดมาครบอยู่แล้ว เรียงฝั่งหน้าเว็บ)
+  dailyPanel.classList.add('sd-sortable');
+  dailyPanel.querySelectorAll('th').forEach((th, ci) => th.addEventListener('click', () => {
+    const asc = th.dataset.dir === 'asc' ? false : true;
+    dailyPanel.querySelectorAll('th').forEach(x => { x.dataset.dir = ''; x.dataset.arrow = ''; x.classList.remove('sorted'); });
+    th.dataset.dir = asc ? 'asc' : 'desc'; th.dataset.arrow = asc ? ' ▲' : ' ▼'; th.classList.add('sorted');
+    const tb = dailyPanel.querySelector('tbody');
+    const val = tr => { const c = tr.children[ci]; if (!c) return ''; const x = c.textContent.trim();
+      const d = x.match(/^(\d{2})\/(\d{2})\/(\d{4})/); if (d) return d[3] + d[2] + d[1];
+      const n = Number(x.replace(/,/g, '')); return x !== '' && isFinite(n) ? n : x; };
+    Array.from(tb.querySelectorAll('tr')).filter(r => r.children.length === 5)
+      .map((r, i) => [r, i, val(r)])
+      .sort((a, b) => ((typeof a[2] === 'number' && typeof b[2] === 'number' ? a[2] - b[2] : String(a[2]).localeCompare(String(b[2]))) * (asc ? 1 : -1)) || a[1] - b[1])
+      .forEach(x => tb.appendChild(x[0]));
+  }));
   const listHead = view.querySelector('#shipTitle');
   if (listHead) listHead.closest('.section-head').before(dailyHead, dailyPanel);
   else view.append(dailyHead, dailyPanel);
