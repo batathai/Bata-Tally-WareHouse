@@ -16,9 +16,10 @@
     '.sd-right .wh3d-val{font-size:22px}',
     /* HERO layout (ทุกเมนูยกเว้นหน้าหลัก): ภาพ 3D เป็นแผ่นเดียวกับหน้า ไม่มีกรอบ อยู่มุมขวาบนแถวแรก
        ส่วนที่เหลือ (ตัวกรอง/ตาราง) กว้างเต็มหน้า — .sd-right ยังเป็น parent ของเนื้อหาเดิม (display:contents) */
-    '.sd-grid.sd-hero{grid-template-columns:minmax(0,1fr) 300px;column-gap:16px;row-gap:18px}',
+    '.sd-grid.sd-hero{grid-template-columns:minmax(0,1fr) 360px;column-gap:16px;row-gap:18px}',
     '.sd-hero>.sd-right{display:contents}',
-    '.sd-hero>.sd-left{order:0;position:relative;grid-column:2;grid-row:1;height:190px !important;min-width:0}',
+    '.sd-hero>.sd-left{order:0;position:relative;grid-column:2;grid-row:1;height:230px !important;min-width:0}',
+    '.sd-hero .sd-left .wh3m-stage{min-height:0 !important;height:100% !important}',
     '.sd-hero .sd-left .wh3m-host{border:0 !important;box-shadow:none !important;background:transparent !important;border-radius:0 !important;margin:0}',
     '.sd-hero>.sd-right>*{grid-column:1/-1;min-width:0}',
     '.sd-hero>.sd-right>*:first-child{grid-column:1;grid-row:1}',
