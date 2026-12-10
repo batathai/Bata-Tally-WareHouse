@@ -83,12 +83,8 @@
       if (window.innerWidth <= 1100) { L.style.height = ''; return; }
       var gr = g.getBoundingClientRect(), mr = main ? main.getBoundingClientRect() : { top: 0 };
       var top = gr.top - mr.top + (main ? main.scrollTop : 0), avail = (main ? main.clientHeight : window.innerHeight) - top - 14;
-      var minH = 440;
-      if (g.classList.contains('sd-home')) {  /* ลบความสูงของแถวอื่นในหน้า (การ์ดด้านบน + แถบสถานะการส่งใต้ภาพ) ให้ภาพ+ข้อมูลพอดีหนึ่งหน้า */
-        Array.prototype.forEach.call(g.children, function (c) { if (c !== L && c.offsetParent) avail -= c.offsetHeight + 8; });
-        minH = 280;
-      }
-      L.style.height = Math.max(minH, Math.round(avail)) + 'px';
+      if (g.classList.contains('sd-home')) { var Rh = g.querySelector('.sd-right'); if (Rh) avail -= Rh.offsetHeight + 8; }
+      L.style.height = Math.max(440, Math.round(avail)) + 'px';
     });
   }
 
