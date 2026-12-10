@@ -31,10 +31,10 @@
   sec.innerHTML = '<div class="hs-head"><b>สถานะการส่งของ</b><span id="hsDate"></span></div><div class="hs-grid" id="hsGrid"></div>';
 
   function mount() {
-    var host = document.querySelector('#view-home .sd-right');
-    if (!host) return false;
-    var cards = host.querySelector('.wh3d-cards');
-    if (cards && cards.nextSibling) host.insertBefore(sec, cards.nextSibling); else host.appendChild(sec);
+    var grid = document.querySelector('#view-home .sd-grid');   /* วางใต้ภาพ 3D (ภาพ order:2 → แถบนี้ order:3) */
+    if (!grid) return false;
+    sec.style.order = '3';
+    grid.appendChild(sec);
     return true;
   }
 
