@@ -9,21 +9,20 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    '.hs-sec{display:flex;flex-direction:column;gap:8px}',
-    '.hs-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;font-size:13px;color:var(--ink-soft,#6F6560)}',
+    '.hs-sec{display:flex;flex-direction:column;gap:10px}',
+    '.hs-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;font-size:13px;color:var(--ink-soft,#6F6560)}',
     '.hs-head b{font-size:15px;font-weight:600;color:var(--ink,#241F1D)}',
-    '.hs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}',
-    '.hs-card{background:var(--panel,#fff);border:1px solid var(--line,#E7DFDA);border-radius:10px;padding:12px 16px;min-width:0}',
-    '.hs-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}',
-    '.hs-t{font-size:14px;font-weight:600;color:var(--ink,#241F1D)}',
-    '.hs-n{font-family:"Space Grotesk","IBM Plex Sans Thai",sans-serif;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink,#241F1D)}',
-    '.hs-n small{font-size:12px;font-weight:500;color:var(--ink-soft,#6F6560);margin-left:4px;font-family:"IBM Plex Sans Thai",sans-serif}',
-    '.hs-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:3px 0;color:var(--ink,#241F1D)}',
-    '.hs-row span:first-child{display:flex;align-items:center;gap:8px;min-width:0}',
-    '.hs-row i{width:8px;height:8px;border-radius:50%;flex:none}',
-    '.hs-row b{font-family:"Space Grotesk","IBM Plex Sans Thai",sans-serif;font-weight:600;font-variant-numeric:tabular-nums}',
-    '.hs-sub{font-size:12px;color:var(--ink-soft,#6F6560);margin-top:4px}',
-    '.hs-more{margin-top:8px;padding:0;border:0;background:none;font:inherit;font-size:12.5px;color:var(--brand,#C8102E);cursor:pointer;text-decoration:underline}'
+    '.hs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px 14px}',
+    '.hs-col{min-width:0}',
+    '.hs-ttl{display:flex;justify-content:space-between;align-items:baseline;width:100%;margin:0 0 8px;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink,#241F1D);cursor:pointer;text-align:left}',
+    '.hs-ttl span{font-weight:500;font-size:12.5px;color:var(--ink-soft,#6F6560)}',
+    '.hs-ttl:hover{color:var(--brand,#C8102E)}',
+    '.hs-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
+    '.hs-tile{background:var(--panel,#fff);border:1px solid var(--line,#E7DFDA);border-radius:10px;padding:10px 14px;min-width:0}',
+    '.hs-tile .l{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-soft,#6F6560);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.hs-tile .l i{width:8px;height:8px;border-radius:50%;flex:none}',
+    '.hs-tile .v{margin-top:2px;font-family:"Space Grotesk","IBM Plex Sans Thai",sans-serif;font-size:26px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ink,#241F1D)}',
+    '.hs-err{font-size:12.5px;color:var(--ink-soft,#6F6560);padding:10px 0}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -45,12 +44,11 @@
 
   var GREY = '#8A817B', BLUE = '#2563A6', AMBER = '#B4650A', GREEN = '#2E6B4F', RED = '#C8102E';
   function card(key, title, total, rows, sub, err) {
-    var body = err ? '<div class="hs-sub">' + esc(err) + '</div>' : rows.map(function (r) {
-      return '<div class="hs-row"><span><i style="background:' + r[2] + '"></i>' + r[0] + '</span><b>' + fmt(r[1]) + '</b></div>';
-    }).join('') + (sub ? '<div class="hs-sub">' + sub + '</div>' : '');
-    return '<div class="hs-card"><div class="hs-top"><span class="hs-t">' + title + '</span><span class="hs-n">' +
-      (err ? '—' : fmt(total)) + '<small>ใบ</small></span></div>' + body +
-      '<button type="button" class="hs-more" data-hs-tab="' + key + '">ดูรายละเอียด</button></div>';
+    var body = err ? '<div class="hs-err">' + esc(err) + '</div>' : '<div class="hs-tiles">' + rows.map(function (r) {
+      return '<div class="hs-tile"><div class="l"><i style="background:' + r[2] + '"></i>' + r[0] + '</div><div class="v">' + fmt(r[1]) + '</div></div>';
+    }).join('') + '</div>';
+    return '<div class="hs-col"><button type="button" class="hs-ttl" data-hs-tab="' + key + '">' + title +
+      '<span>' + (err ? '' : 'ทั้งหมด ' + fmt(total) + ' ใบ') + '</span></button>' + body + '</div>';
   }
 
   var seq = 0;
@@ -80,7 +78,7 @@
     var w = ok(0), rt = ok(1), tf = ok(2);
     var rowsApi = function (x) { return [['รอรับเข้า', x.onway, GREY], ['รับครบ', x.complete, GREEN], ['รับบางส่วน', x.partial, AMBER], ['รับเกิน', x.over, RED]]; };
     grid.innerHTML =
-      card('wh', 'คลัง → สาขา', w && w.total, w && [['รอ Yusen รับ', w.wait, GREY], ['Yusen รับแล้ว · กำลังส่ง', w.transit, BLUE], ['ถึงสาขา · รอดรับ', w.delivered, AMBER], ['สาขารับแล้ว', w.received + w.mismatch, GREEN]],
+      card('wh', 'คลัง → สาขา', w && w.total, w && [['รอ Yusen รับ', w.wait, GREY], ['Yusen รับแล้ว', w.transit, BLUE], ['ถึงสาขา · รอดรับ', w.delivered, AMBER], ['สาขารับแล้ว', w.received + w.mismatch, GREEN]],
         w && ('ส่ง ' + fmt(w.shipQty) + ' ชิ้น · สาขารับแล้ว ' + fmt(w.recQty) + ' ชิ้น' + (w.mismatch ? ' · รับไม่ตรง ' + fmt(w.mismatch) + ' ใบ' : '') + (w.yusenMissing ? ' · ยังไม่มีข้อมูล Yusen' : '')), er(0)) +
       card('ret', 'สาขา → คลัง (คืนคลัง)', rt && rt.total, rt && rowsApi(rt), rt && ('ส่ง ' + fmt(rt.pcs) + ' ชิ้น'), er(1)) +
       card('tf', 'สาขา → สาขา', tf && tf.total, tf && rowsApi(tf), tf && ('ส่ง ' + fmt(tf.pcs) + ' ชิ้น'), er(2));
