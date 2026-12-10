@@ -102,7 +102,7 @@ KPIs, etc.) have data to show without querying MySQL on every page load.
 | `Index/index.html` | The entire public app: login, sidebar nav, Home KPIs, all views. Single-file (HTML+CSS+JS), talks to Supabase via `@supabase/supabase-js` (CDN) and, for the live views, to `api-server.js` over `/api/:view`. |
 | `api-server.js` | Express server. Serves `Index/` as static files **and** a `/api/:view` route (`dispatch`, `receiving`, or `receiving-return`) that queries MySQL directly, plus `/api/:view/detail`. Registers the modules below **before** `/api/:view`. LAN/VPN-only, no auth. Runs on machine B as the `BataWMS` service. |
 | `shipment-status.js`, `article-trace.js`, `wh-trace.js`, `regroup-check.js` | API modules registered by `api-server.js` (สถานะการส่งของ, Article trace, warehouse trace, เช็คตามใบ Regroup). Must be deployed to machine B together with `api-server.js` — a missing one stops the server from starting. |
-| `Index/smart-dash.js` | จัดหน้าเมนูที่มีภาพ 3D (3D ขวาสุด คงที่ / ตัวกรอง+ตารางซ้าย) และแถบสรุปตามช่วงวันที่ของเมนู live. ห่อเนื้อหา view ไว้ใน `.sd-grid > .sd-left/.sd-right` ตอนโหลด — **โค้ดอื่นที่วน `view.children` ต้องวนที่ `.sd-right`** (เคยทำให้แท็บ "คลัง → สาขา" หน้าเปล่า, ดู `shipping-tabs.js`). ถอดออกได้โดยลบ `<script>`. |
+| `Index/smart-dash.js` | จัดหน้าเมนูที่มีภาพ 3D 3 แบบตามเมนู: **hero** (`sd-hero` — สถานะการส่งของ + การขนส่ง: 3D ลอยมุมขวาบนไม่มีกรอบ ตารางกว้างเต็ม), **home** (`sd-home` — แดชบอร์ด: การ์ดด้านบน + 3D ใหญ่กลางหน้า ไม่มีกรอบ), เมนูอื่น = แบบเดิม (3D ขวาสุด คงที่ / ตัวกรอง+ตารางซ้าย) และแถบสรุปตามช่วงวันที่ของเมนู live. ห่อเนื้อหา view ไว้ใน `.sd-grid > .sd-left/.sd-right` ตอนโหลด — **โค้ดอื่นที่วน `view.children` ต้องวนที่ `.sd-right`** (เคยทำให้แท็บ "คลัง → สาขา" หน้าเปล่า, ดู `shipping-tabs.js`). ถอดออกได้โดยลบ `<script>`. |
 | `Index/login-scene.jpg` | พื้นหลังหน้า Login (16:9, `cover`, `left bottom`). เปลี่ยนรูปแล้วต้องเพิ่ม `?v=` ใน CSS `.login-screen`. |
 | `Index/shipping-tabs.js` | รวมการส่งของไว้ในเมนู "สถานะการส่งของ" 4 แท็บ (ซ่อนเมนูโอน/คืนคลังเดิม). |
 | `Index/regroup-check.html` | Standalone "เช็คตามใบ Regroup" page (not yet a menu inside `index.html`, **no login**). See section below. |
@@ -383,6 +383,12 @@ are easy to get wrong:
 - **ธีมขาว-แดง Bata เท่านั้น** — ไม่มีโหมดมืด (ปิด `prefers-color-scheme: dark` ใน `index.html` โดยตั้งใจ ตามที่ผู้ใช้สั่ง
   ผู้ใช้เครื่องที่ตั้งโหมดมืดจะเห็นขาว-แดงเหมือนกัน). ตัวแปรสีหลัก `--brand:#C8102E`. `regroup-check.html` ยังมีโหมดมืดอยู่ (ยังไม่ได้แก้).
 - **ภาพ 3D ทุกเมนูล็อกกล้อง** (ไม่ซูม/ไม่หมุนเอง/ไม่เลื่อน) และ **อยู่ขวาสุดของเนื้อหา** — โค้ด engine ใน `docs/3d/src/*`
+- **เลย์เอาต์ภาพ 3D (อัปเดต 2026-12-10 ภายหลัง):** ภาพ 3D ขวาสุดแบบเดิมใช้กับเมนูทั่วไป แต่ **สถานะการส่งของ + การขนส่ง**
+  ใช้ hero (`.sd-grid.sd-hero` ใน `smart-dash.js`: `.sd-right{display:contents}` ภาพ 360×230 มุมขวาบนแถวแรก ส่วนที่เหลือ `grid-column:1/-1`)
+  เพราะตารางมีคอลัมน์เยอะและเคยถูกบีบจนข้อมูลฝั่งขวาถูกตัด; **แดชบอร์ด** ใช้ `.sd-home` (ภาพใหญ่กลางหน้า ไม่มีกรอบ/พื้นการ์ด สูงพอดีจอ).
+  กล่องฉากมี `min-height:360px` ในตัว (`.wh3m-stage`) — ถ้าบีบกล่องให้เตี้ยกว่านี้ต้อง override (`.sd-hero .sd-left .wh3m-stage{min-height:0}`) ไม่งั้นฉากถูกตัดครึ่ง.
+  ฉากพื้นขาว `#FFFFFF` จึงกลืนกับพื้นหน้าขาว (ถ้าเปลี่ยนสีพื้นหน้า ต้องทำฉากโปร่งใส/สีเดียวกัน).
+  เปลี่ยน `smart-dash.js` แล้วต้องเพิ่ม `?v=` ใน `index.html` (ตอนนี้ v=10).
   (ค้น `LOCKED-VIEW`), build ด้วย three@0.128.0 + esbuild (`--format=iife`) เป็น `Index/bata-*-3d.bundle.js`. อย่าอัปเกรด three.
 - **Dashboard เมนูต่างๆ เรียบง่ายโดยตั้งใจ**: ผู้ใช้เลือกแค่ช่วงวันที่ → ดูตัวเลข/ตาราง. ไม่เอากราฟ ตารางวิเคราะห์ หรือข้อความ
   "insight" (ผู้ใช้บอกว่าเป็นการกดดันคนดูและอ่านยาก; โปรแกรมนี้ใช้ track/report ข้อมูลคลังเท่านั้น). v1 ที่มีกราฟเก็บเป็น `smart-dash.js.bak-v1`.
