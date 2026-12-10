@@ -56,7 +56,7 @@
     var left = name === 'home' ? view.querySelector(':scope > .wh3d-wrap') : view.querySelector(':scope > .wh3m-host');
     if (!left) return;
     var kids = Array.prototype.slice.call(view.childNodes);
-    var grid = document.createElement('div'); grid.className = 'sd-grid' + (name === 'home' ? ' sd-home' : ' sd-hero');
+    var grid = document.createElement('div'); grid.className = 'sd-grid' + (name === 'shipment' ? ' sd-hero' : '');  /* hero layout เฉพาะสถานะการส่งของ — เมนูอื่นใช้ 3D คอลัมน์ขวาแบบเดิม */
     var L = document.createElement('div'); L.className = 'sd-left';
     var R = document.createElement('div'); R.className = 'sd-right';
     view.insertBefore(grid, view.firstChild); grid.appendChild(L); grid.appendChild(R);
