@@ -120,7 +120,6 @@
   panel.innerHTML = `
     <div class="section-head" style="margin-bottom:10px;">
       <h3>ติดตามใบจากคลัง — คลัง → Yusen → สาขา</h3>
-      <div class="hint">รายงานคลัง (manifest) · Yusen · การรับของสาขา (MySQL)</div>
     </div>
     <div class="wt-form">
       <input type="text" class="live-input" id="wtQuery" autocomplete="off" placeholder="Final No / เลขใบ / ช่วงเลขใบ 87134-87172 / Article — เว้นว่าง = ดูทุกใบตามวันที่">
@@ -135,7 +134,6 @@
       <button class="live-btn" type="button" data-wt-range="7">7 วัน</button>
       <button class="live-btn" type="button" data-wt-range="14">14 วัน</button>
     </div>
-    <div class="wt-msg" id="wtHint">ใส่ Final No หรือเลขใบ (หลายใบคั่นด้วยเว้นวรรค หรือใส่เป็นช่วง เช่น 87134-87172) เพื่อดูไทม์ไลน์ · ใส่ Article เพื่อหาใบที่มี Article นั้นในช่วงวันที่ · เว้นว่างเพื่อดูทุกใบที่ออกจากคลังในช่วงวันที่</div>
     <div id="wtResult"></div>`;
   host.prepend(panel);
 
@@ -322,8 +320,7 @@
       <p class="wt-msg">${st.mode === 'article'
         ? 'ใบที่ออกจากคลังช่วง ' + fd($('wtFrom').value) + ' – ' + fd($('wtTo').value) + ' และมี Article <b>' + esc(st.article) + '</b> · พบได้เฉพาะใบที่สาขากดรับแล้ว (ก่อนรับ ระบบยังไม่รู้ว่ามี Article อะไรในกล่อง)'
         : st.mode === 'ids' ? 'ผลค้นหา ' + fn(all.length) + ' ใบ' + (st.notFound.length ? ' · ไม่พบในรายงานคลัง: ' + esc(idList(st.notFound)) : '')
-        : 'ใบที่ออกจากคลัง (Manifest Date) ' + fd($('wtFrom').value) + ' – ' + fd($('wtTo').value)}
-        · ส่ง ${fn(shipT)} ชิ้น · สาขารับแล้ว ${fn(recT)} ชิ้น · คลิกแถวเพื่อดูไทม์ไลน์</p>
+        : ''}${st.mode === 'article' || st.mode === 'ids' ? ' · ' : ''}ส่ง ${fn(shipT)} ชิ้น · สาขารับแล้ว ${fn(recT)} ชิ้น</p>
       ${st.yusenNote ? '<p class="wt-msg" style="color:var(--amber,#B4650A)">⚠ ' + esc(st.yusenNote) + '</p>' : ''}
       <div class="wt-chips">
         <button class="wt-chip${st.filter === 'all' ? ' on' : ''}" data-wt-filter="all"><div class="l">ทั้งหมด</div><div class="v">${fn(all.length)}</div></button>
