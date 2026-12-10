@@ -456,4 +456,37 @@
     a.download = 'warehouse-shipments-' + ($('wtFrom').value || today()) + '_' + ($('wtTo').value || today()) + (st.mode === 'article' ? '-' + st.article : '') + '.csv';
     a.click(); URL.revokeObjectURL(a.href);
   }
+
+  // ─── สรุปจำนวนใบตามขั้น (ให้หน้าแดชบอร์ดเรียกใช้) — ใช้ตรรกะเดียวกับตารางด้านบน ───
+  // คืน { total, wait, transit, delivered, received, mismatch, shipQty, recQty, yusenMissing }
+  //   wait=รอ Yusen รับ · transit=Yusen รับแล้ว/ถึง Hub · delivered=ถึงสาขา รอดรับ
+  //   received=สาขารับครบ · mismatch=สาขารับแต่ไม่ตรง (ขาด/เกิน)
+  window.WhTraceStats = async function (from, to) {
+    const man = await manifestByDate(from, to);
+    const out = { total: man.length, wait: 0, transit: 0, delivered: 0, received: 0, mismatch: 0, shipQty: 0, recQty: 0, yusenMissing: false };
+    if (!man.length) return out;
+    const finalsAll = [...new Set(man.map(m => m.final_no).filter(Boolean).map(String))];
+    let yus = [];
+    try { yus = finalsAll.length ? await inChunks('yusen_deliveries', Y_COLS, 'final_invoice', finalsAll) : []; }
+    catch (err) { out.yusenMissing = true; }
+    const yMap = new Map(yus.map(y => [String(y.final_invoice), y]));
+    const dateFrom = man.map(m => ymdOf(m.manifest_date) || ymdOf(m.pack_date) || ymdOf(m.order_date)).filter(Boolean).sort()[0] || today();
+    const res = await fetch('/api/wh-trace/summary', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ picks: man.map(m => String(m.invoice)), dateFrom }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || 'HTTP ' + res.status);
+    const rMap = new Map((body.rows || []).map(r => [String(r.pick), r]));
+    man.forEach(m => {
+      const r = buildRow(m, yMap.get(String(m.final_no)), rMap.get(String(m.invoice)));
+      out.shipQty += r.shipQty; out.recQty += r.recQty || 0;
+      if (r.stage === 'wait') out.wait++;
+      else if (r.stage === 'transit' || r.stage === 'hub') out.transit++;
+      else if (r.stage === 'delivered') out.delivered++;
+      else if (r.stage === 'done') out.received++;
+      else out.mismatch++;
+    });
+    return out;
+  };
 })();
