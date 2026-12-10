@@ -14,15 +14,22 @@
     '.sd-right>.wh3d-cards{position:static !important;width:auto !important;flex-direction:row !important;flex-wrap:wrap;pointer-events:auto !important;gap:10px}',
     '.sd-right .wh3d-card{width:auto !important;flex:1 1 150px;min-width:150px}',
     '.sd-right .wh3d-val{font-size:22px}',
-    '#view-shipment .sd-grid{grid-template-columns:minmax(0,1fr) minmax(280px,30%)}',
-    '#view-shipment .ship-scroll th,#view-shipment .ship-scroll td{padding:9px 6px;font-size:12.5px}',
+    /* HERO layout (ทุกเมนูยกเว้นหน้าหลัก): ภาพ 3D เป็นแผ่นเดียวกับหน้า ไม่มีกรอบ อยู่มุมขวาบนแถวแรก
+       ส่วนที่เหลือ (ตัวกรอง/ตาราง) กว้างเต็มหน้า — .sd-right ยังเป็น parent ของเนื้อหาเดิม (display:contents) */
+    '.sd-grid.sd-hero{grid-template-columns:minmax(0,1fr) 300px;column-gap:16px;row-gap:18px}',
+    '.sd-hero>.sd-right{display:contents}',
+    '.sd-hero>.sd-left{order:0;position:relative;grid-column:2;grid-row:1;height:190px !important;min-width:0}',
+    '.sd-hero .sd-left .wh3m-host{border:0 !important;box-shadow:none !important;background:transparent !important;border-radius:0 !important;margin:0}',
+    '.sd-hero>.sd-right>*{grid-column:1/-1;min-width:0}',
+    '.sd-hero>.sd-right>*:first-child{grid-column:1;grid-row:1}',
+    '#view-shipment .ship-scroll th,#view-shipment .ship-scroll td{padding:10px 10px;font-size:13px}',
     '#view-shipment .ship-scroll th{white-space:normal;line-height:1.25;vertical-align:bottom}',
     '#view-shipment .ship-scroll td{white-space:normal;line-height:1.3}',
     '#view-shipment .ship-scroll td.num{white-space:nowrap}',
     '#wtPanel .wt-scroll th,#wtPanel .wt-scroll td{padding:9px 8px}',
     '#wtPanel .wt-scroll td{white-space:normal;font-size:13px;line-height:1.35}',
     '#wtPanel .wt-scroll th{font-size:12px}',
-    '@media (max-width:1100px){.sd-grid{grid-template-columns:1fr}.sd-left{order:0;position:relative;height:340px !important}}',
+    '@media (max-width:1100px){.sd-grid{grid-template-columns:1fr}.sd-left{order:0;position:relative;height:340px !important}.sd-grid.sd-hero{grid-template-columns:minmax(0,1fr)}.sd-hero>.sd-left{grid-column:1;grid-row:1;height:220px !important}.sd-hero>.sd-right>*:first-child{grid-column:1;grid-row:auto}}',
     '.sd-sum{background:var(--panel,#fff);border:1px solid var(--line,#E7DFDA);border-radius:12px;padding:14px 18px}',
     '.sd-sum h3{margin:0 0 2px;font-size:15px;font-weight:600;color:var(--ink,#241F1D)}',
     '.sd-sum .r{margin:0 0 10px;font-size:12.5px;color:var(--ink-soft,#6F6560)}',
@@ -48,7 +55,7 @@
     var left = name === 'home' ? view.querySelector(':scope > .wh3d-wrap') : view.querySelector(':scope > .wh3m-host');
     if (!left) return;
     var kids = Array.prototype.slice.call(view.childNodes);
-    var grid = document.createElement('div'); grid.className = 'sd-grid';
+    var grid = document.createElement('div'); grid.className = 'sd-grid' + (name === 'home' ? ' sd-home' : ' sd-hero');
     var L = document.createElement('div'); L.className = 'sd-left';
     var R = document.createElement('div'); R.className = 'sd-right';
     view.insertBefore(grid, view.firstChild); grid.appendChild(L); grid.appendChild(R);
@@ -68,6 +75,7 @@
     var main = document.querySelector('.main');
     Array.prototype.forEach.call(document.querySelectorAll('.sd-grid'), function (g) {
       var L = g.firstChild; if (!g.offsetParent) return;
+      if (g.classList.contains('sd-hero')) { L.style.height = ''; return; }
       if (window.innerWidth <= 1100) { L.style.height = ''; return; }
       var gr = g.getBoundingClientRect(), mr = main ? main.getBoundingClientRect() : { top: 0 };
       var top = gr.top - mr.top + (main ? main.scrollTop : 0), avail = (main ? main.clientHeight : window.innerHeight) - top - 14;
