@@ -16,6 +16,9 @@
     '.sd-right .wh3d-val{font-size:22px}',
     /* HERO layout (ทุกเมนูยกเว้นหน้าหลัก): ภาพ 3D เป็นแผ่นเดียวกับหน้า ไม่มีกรอบ อยู่มุมขวาบนแถวแรก
        ส่วนที่เหลือ (ตัวกรอง/ตาราง) กว้างเต็มหน้า — .sd-right ยังเป็น parent ของเนื้อหาเดิม (display:contents) */
+    '.sd-grid.sd-home{grid-template-columns:minmax(0,1fr);row-gap:8px}',
+    '.sd-home>.sd-left{order:2;position:relative;height:640px}',
+    '.sd-home .sd-left .wh3d-wrap{border:0 !important;box-shadow:none !important;background:transparent !important;border-radius:0 !important}',
     '.sd-grid.sd-hero{grid-template-columns:minmax(0,1fr) 360px;column-gap:16px;row-gap:18px}',
     '.sd-hero>.sd-right{display:contents}',
     '.sd-hero>.sd-left{order:0;position:relative;grid-column:2;grid-row:1;height:230px !important;min-width:0}',
@@ -56,7 +59,7 @@
     var left = name === 'home' ? view.querySelector(':scope > .wh3d-wrap') : view.querySelector(':scope > .wh3m-host');
     if (!left) return;
     var kids = Array.prototype.slice.call(view.childNodes);
-    var grid = document.createElement('div'); grid.className = 'sd-grid' + (name === 'shipment' ? ' sd-hero' : '');  /* hero layout เฉพาะสถานะการส่งของ — เมนูอื่นใช้ 3D คอลัมน์ขวาแบบเดิม */
+    var grid = document.createElement('div'); grid.className = 'sd-grid' + (name === 'shipment' || name === 'transport' ? ' sd-hero' : name === 'home' ? ' sd-home' : '');  /* hero = สถานะการส่งของ+การขนส่ง · home = 3D ใหญ่กลางหน้า · เมนูอื่นใช้ 3D คอลัมน์ขวาแบบเดิม */
     var L = document.createElement('div'); L.className = 'sd-left';
     var R = document.createElement('div'); R.className = 'sd-right';
     view.insertBefore(grid, view.firstChild); grid.appendChild(L); grid.appendChild(R);
@@ -80,6 +83,7 @@
       if (window.innerWidth <= 1100) { L.style.height = ''; return; }
       var gr = g.getBoundingClientRect(), mr = main ? main.getBoundingClientRect() : { top: 0 };
       var top = gr.top - mr.top + (main ? main.scrollTop : 0), avail = (main ? main.clientHeight : window.innerHeight) - top - 14;
+      if (g.classList.contains('sd-home')) { var Rh = g.querySelector('.sd-right'); if (Rh) avail -= Rh.offsetHeight + 8; }
       L.style.height = Math.max(440, Math.round(avail)) + 'px';
     });
   }
